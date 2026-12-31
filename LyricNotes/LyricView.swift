@@ -106,7 +106,7 @@ struct LyricLineView: View {
     var body: some View {
         if onTap == nil, !line.hasMarks, !(showChords && line.hasChords) {
             // Plain lines are one Text: quicker to lay out, and read as a sentence by VoiceOver.
-            Text(line.plain).font(Theme.font(size)).fixedSize(horizontal: false, vertical: true)
+            Text(line.plain).font(Theme.font(size, bold: true)).fixedSize(horizontal: false, vertical: true)
         } else {
             FlowLayout(spacing: space, lineSpacing: size * 0.12, alignment: .bottom) {
                 ForEach(Array(line.words.enumerated()), id: \.offset) { i, word in
@@ -165,7 +165,7 @@ struct LyricLineView: View {
                     }
                     if !piece.text.isEmpty {
                         Text(piece.text)
-                            .font(Theme.font(size, bold: word.highlight || word.part != nil))
+                            .font(Theme.font(size, bold: true))
                             .foregroundStyle(color(word))
                     }
                 }
