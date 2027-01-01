@@ -62,6 +62,6 @@ xcodebuild -workspace ../GitrLabs.xcworkspace -scheme LyricNotes -destination 'p
 ```
 
 - Prefix with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` if `xcode-select` points at the Command Line Tools.
-- Bundle ID `Gitr.LyricNotes`, team RH63AMYQ5K.
+- Bundle ID `com.gitrlabs.LyricNotes`, team 4RMQ2DNPUK.
 - Synchronized groups: new files in `LyricNotes/` are picked up without editing `project.pbxproj`. `Info.plist` holds only the keys Xcode can't generate: the app's folder in Files.
 - `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`.
