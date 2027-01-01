@@ -17,8 +17,8 @@ Shared code lives in the local Swift package `../GitrKit` (separate repo): `Them
 
 ## Screens
 
-- **Home** (`SongsView.swift`): Songs and Setlists tabs, New song, Free classics, Settings.
-- **Song** (`SongView.swift`, `LyricView.swift`): the lyrics, prev/next, −/+ text size, auto-scroll, lock.
+- **Home** (`SongsView.swift`): Songs and Setlists tabs, Add song, Free classics, Settings.
+- **Song** (`SongView.swift`, `LyricView.swift`): the lyrics, prev/next, −/+ text size (five sizes, 3 is normal), text weight (Thin, Bold, Bolder; the button names the weight a tap gives; Bolder thickens the Bold font), auto-scroll, lock.
 - **Editor** (`LyricEditor.swift`, `EditorModel.swift`): sections of words. "Type" is a text box; "Mark up" makes words tappable, to highlight, assign to a singer or put a chord over a letter. On a new song, "Download template" shares the text files in `Templates/` (a test checks they import).
 - **Free classics** (`ClassicsView.swift`, `classics.json`): copied to Songs under the classic's id, so adding one twice returns the same copy.
 - **Settings** (`SettingsView.swift`): includes export and import (`LibraryImport.swift`), matched by id.

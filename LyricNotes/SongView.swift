@@ -4,7 +4,7 @@ import SwiftData
 import UIKit
 
 /// The hands-free song screen the lyrics, prev/next through the list or set,
-/// − and + text size, auto-scroll, a screen lock you hold to undo, and the screen kept awake.
+/// − and + text size, how bold the words are, auto-scroll, a screen lock you hold to undo, and the screen kept awake.
 struct SongView: View {
     @Environment(Router.self) private var router
     @Environment(Prefs.self) private var prefs
@@ -41,7 +41,7 @@ struct SongView: View {
                             contentKey: [
                                 current.id, current.text, current.title,
                                 "\(router.nav.fromSet && prefs.numbers ? i ?? -1 : -1)",
-                                "\(prefs.scale)", "\(prefs.showChords)",
+                                "\(prefs.scale)", "\(prefs.weight)", "\(prefs.showChords)",
                             ],
                             command: scrollCommand,
                             onEnd: { speedIndex = 0 },
@@ -54,6 +54,7 @@ struct SongView: View {
                                 fallbackTitle: current.title,
                                 position: router.nav.fromSet && prefs.numbers ? i.map { $0 + 1 } : nil,
                                 scale: prefs.scale,
+                                weight: prefs.weight,
                                 showChords: prefs.showChords
                             )
                         }
@@ -101,8 +102,8 @@ struct SongView: View {
     private func bottomBar(width: CGFloat, list: [String], i: Int?, prev: Song?, next: Song?) -> some View {
         let narrow = width <= 560
         let gap: CGFloat = narrow ? 4.8 : 6.4
-        let fr: [CGFloat] = [1.5, 0.8, 0.8, 1, 1.1, 1.5]
-        let unit = (width - 16 - gap * 5) / fr.reduce(0, +)
+        let fr: [CGFloat] = [1.4, 0.75, 0.75, 1, 1, 1.05, 1.4]
+        let unit = (width - 16 - gap * 6) / fr.reduce(0, +)
         let size: CGFloat = narrow ? 15.2 : 16.8
         func style(_ kind: ButtonKind = .normal) -> SNButtonStyle {
             SNButtonStyle(kind: kind, minHeight: 64, size: size, fill: true, hPad: 4, vPad: 4)
@@ -110,17 +111,21 @@ struct SongView: View {
         return HStack(spacing: gap) {
             Button { step(-1, i: i) } label: { navLabel("Prev", prev?.title) }
                 .buttonStyle(style()).frame(width: unit * fr[0]).disabled(locked || prev == nil)
-            Button("−") { prefs.scale = max(0.6, ((prefs.scale - 0.1) * 10).rounded() / 10) }
-                .buttonStyle(style()).frame(width: unit * fr[1]).disabled(locked)
+            Button("−") { prefs.stepTextSize(-1) }
+                .buttonStyle(style()).frame(width: unit * fr[1]).disabled(locked || prefs.textSize == 1)
                 .accessibilityLabel("Smaller text")
-            Button("+") { prefs.scale = min(2, ((prefs.scale + 0.1) * 10).rounded() / 10) }
-                .buttonStyle(style()).frame(width: unit * fr[2]).disabled(locked)
+            Button("+") { prefs.stepTextSize(1) }
+                .buttonStyle(style()).frame(width: unit * fr[2]).disabled(locked || prefs.textSize == Prefs.textScales.count)
                 .accessibilityLabel("Bigger text")
+            // Named for what a tap gives, like − and +, not for the weight showing now.
+            Button(prefs.weight.next.label) { prefs.weight = prefs.weight.next }
+                .buttonStyle(style()).frame(width: unit * fr[3]).disabled(locked)
+                .accessibilityLabel("Change text to \(prefs.weight.next.label)")
             Button(Self.speedNames[speedIndex]) { speedIndex = (speedIndex + 1) % Self.speeds.count }
-                .buttonStyle(style(speedIndex > 0 ? .primary : .normal)).frame(width: unit * fr[3]).disabled(locked)
-            lockButton(size: size).frame(width: unit * fr[4])
+                .buttonStyle(style(speedIndex > 0 ? .primary : .normal)).frame(width: unit * fr[4]).disabled(locked)
+            lockButton(size: size).frame(width: unit * fr[5])
             Button { step(1, i: i) } label: { navLabel("Next", next?.title) }
-                .buttonStyle(style()).frame(width: unit * fr[5]).disabled(locked || next == nil)
+                .buttonStyle(style()).frame(width: unit * fr[6]).disabled(locked || next == nil)
         }
         .lineLimit(2)
         .minimumScaleFactor(0.7)

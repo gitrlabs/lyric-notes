@@ -4,7 +4,7 @@ import SwiftData
 import UIKit
 import UniformTypeIdentifiers
 
-/// New song / Edit song: title, artist and key, then sections of words. Each section is typed as text
+/// Add song / Edit song: title, artist and key, then sections of words. Each section is typed as text
 /// or marked up by tapping its words. "Edit as text" shows the whole song as plain text.
 struct EditorView: View {
     let request: Router.EditRequest
@@ -83,7 +83,7 @@ struct EditorView: View {
 
     @ViewBuilder private var content: some View {
         HStack {
-            Text(existing == nil ? "New song" : "Edit song").font(Theme.font(24, bold: true))
+            Text(existing == nil ? "Add song" : "Edit song").font(Theme.font(24, bold: true))
             Spacer()
             Button(model.raw ? "Edit with boxes" : "Edit as text") { model.setRaw(!model.raw) }.sn()
         }

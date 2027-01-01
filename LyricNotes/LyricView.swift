@@ -8,6 +8,7 @@ struct LyricView: View {
     let fallbackTitle: String
     var position: Int?
     var scale: CGFloat = 1
+    var weight = LyricWeight.bold
     var showChords = true
 
     var body: some View {
@@ -46,7 +47,7 @@ struct LyricView: View {
                         .accessibilityAddTraits(.isHeader)
                 }
                 ForEach(Array(section.blocks.enumerated()), id: \.offset) { _, block in
-                    LyricBlockView(block: block, scale: scale, showChords: showChords)
+                    LyricBlockView(block: block, scale: scale, weight: weight, showChords: showChords)
                 }
             }
             if lyrics.sections.isEmpty {
@@ -66,6 +67,7 @@ struct LyricView: View {
 struct LyricBlockView: View {
     let block: Lyrics.Block
     let scale: CGFloat
+    let weight: LyricWeight
     let showChords: Bool
 
     var body: some View {
@@ -84,7 +86,7 @@ struct LyricBlockView: View {
             if !showChords && line.plain.isEmpty {
                 EmptyView()   // a line of chords only
             } else {
-                LyricLineView(line: line, size: LyricLineView.baseSize * scale, showChords: showChords)
+                LyricLineView(line: line, size: LyricLineView.baseSize * scale, weight: weight, showChords: showChords)
                     .padding(.vertical, 3 * scale)
             }
         }
@@ -97,6 +99,7 @@ struct LyricLineView: View {
 
     let line: LyricLine
     let size: CGFloat
+    var weight = LyricWeight.bold
     var showChords = true
     var selected: Set<Int> = []
     var onTap: ((Int) -> Void)?
@@ -106,7 +109,8 @@ struct LyricLineView: View {
     var body: some View {
         if onTap == nil, !line.hasMarks, !(showChords && line.hasChords) {
             // Plain lines are one Text: quicker to lay out, and read as a sentence by VoiceOver.
-            Text(line.plain).font(Theme.font(size, bold: true)).fixedSize(horizontal: false, vertical: true)
+            Text(line.plain).font(Theme.font(size, bold: weight != .regular)).tracking(size * weight.spread).fixedSize(horizontal: false, vertical: true)
+                .thickened(by: size * weight.spread, Theme.ink)
         } else {
             FlowLayout(spacing: space, lineSpacing: size * 0.12, alignment: .bottom) {
                 ForEach(Array(line.words.enumerated()), id: \.offset) { i, word in
@@ -165,8 +169,10 @@ struct LyricLineView: View {
                     }
                     if !piece.text.isEmpty {
                         Text(piece.text)
-                            .font(Theme.font(size, bold: true))
+                            .font(Theme.font(size, bold: weight != .regular || word.highlight || word.part != nil))
+                            .tracking(size * weight.spread)
                             .foregroundStyle(color(word))
+                            .thickened(by: size * weight.spread, color(word))
                     }
                 }
                 .fixedSize()
@@ -195,5 +201,12 @@ struct LyricLineView: View {
         if word.highlight { bits.append("highlighted") }
         if let p = word.part { bits.append(p.label) }
         return bits.joined(separator: ", ")
+    }
+}
+
+private extension View {
+    /// Widens letters by drawing them again slightly to each side, without changing the layout (the words' tracking makes room).
+    @ViewBuilder func thickened(by d: CGFloat, _ color: Color) -> some View {
+        if d > 0 { shadow(color: color, radius: 0, x: d).shadow(color: color, radius: 0, x: -d) } else { self }
     }
 }

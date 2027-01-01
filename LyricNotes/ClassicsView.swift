@@ -115,7 +115,7 @@ struct ClassicsView: View {
                 }
             }
             ScrollView {
-                LyricView(text: c.text, fallbackTitle: c.title, scale: prefs.scale)
+                LyricView(text: c.text, fallbackTitle: c.title, scale: prefs.scale, weight: prefs.weight)
                 Hint("\(c.credit). Public domain in the United States.")
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 20).padding(.bottom, 30)

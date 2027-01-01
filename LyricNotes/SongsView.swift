@@ -45,7 +45,7 @@ struct HomeView: View {
             if prefs.tab == "sets" {
                 Button("New setlist") { router.editingSet = .init(setId: nil) }.sn(.outlined(Theme.accent))
             } else {
-                Button("New song") { router.editing = .init(songId: nil) }.sn(.outlined(Theme.accent))
+                Button("Add song") { router.editing = .init(songId: nil) }.sn(.outlined(Theme.accent))
                 Button("Free classics") { router.showClassics = true }.sn(.outlined(Theme.accent))
             }
             Button("Settings") { router.showSettings = true }.sn(.outlined(Theme.accent))
@@ -115,7 +115,7 @@ struct SongsPane: View {
             .padding(.horizontal, 16)
             .padding(.top, 12)
             if songs.isEmpty {
-                EmptyState(title: "No songs yet", message: "Tap New song to paste or type lyrics, or start with one of the free classics.", actionTitle: "New song") {
+                EmptyState(title: "No songs yet", message: "Tap Add song to paste or type lyrics, or start with one of the free classics.", actionTitle: "Add song") {
                     router.editing = .init(songId: nil)
                 }
             } else if ids.isEmpty {

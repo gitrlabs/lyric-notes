@@ -145,4 +145,17 @@ struct LyricNotesTests {
         #expect(example.title == "Amazing Grace (example)" && example.key == "G" && example.sections.count == 3)
         #expect(example.sections[2].body.hasPrefix("[G]Through many dangers, [C]toils and [G]snares"))
     }
+
+    @Test func textSizeStopsAtBothEnds() {
+        let p = Prefs(), before = p.textSize
+        defer { p.textSize = before }
+        p.textSize = Prefs.defaultTextSize
+        #expect(p.scale == 1)
+        for _ in 0..<9 { p.stepTextSize(1) }
+        #expect(p.textSize == 5)
+        for _ in 0..<9 { p.stepTextSize(-1) }
+        #expect(p.textSize == 1)
+        #expect(Prefs.textScales == Prefs.textScales.sorted())
+        #expect(LyricWeight.bolder.next == .regular)
+    }
 }

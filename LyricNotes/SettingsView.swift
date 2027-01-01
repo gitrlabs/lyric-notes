@@ -37,11 +37,15 @@ struct SettingsView: View {
                     CheckRow(label: "Show chords above the words", isOn: $prefs.showChords)
                 }
                 PedalSettings()
-                Fieldset(legend: "Lyrics text size") {
+                Fieldset(legend: "Lyrics text") {
                     HStack {
-                        Text("\(Int((prefs.scale * 100).rounded()))%").font(Theme.font(18))
+                        Text("Size \(prefs.textSize) of \(Prefs.textScales.count)").font(Theme.font(18))
                         Spacer()
-                        Button("Reset") { prefs.scale = 1 }.sn()
+                        Button("−") { prefs.stepTextSize(-1) }.sn().disabled(prefs.textSize == 1).accessibilityLabel("Smaller text")
+                        Button("+") { prefs.stepTextSize(1) }.sn().disabled(prefs.textSize == Prefs.textScales.count).accessibilityLabel("Bigger text")
+                    }
+                    ForEach(LyricWeight.allCases, id: \.self) { w in
+                        RadioRow(label: w.label, selected: prefs.weight == w) { prefs.weight = w }
                     }
                 }
                 Hint("Page-turner pedals and keyboards: Left and Right change songs, Up and Down scroll. They still work while the screen is locked.")
