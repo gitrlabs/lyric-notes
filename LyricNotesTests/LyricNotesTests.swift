@@ -149,13 +149,13 @@ struct LyricNotesTests {
     @Test func textSizeStopsAtBothEnds() {
         let p = Prefs(), before = p.textSize
         defer { p.textSize = before }
-        p.textSize = Prefs.defaultTextSize
+        p.textSize = TextSize.standard
         #expect(p.scale == 1)
         for _ in 0..<9 { p.stepTextSize(1) }
         #expect(p.textSize == 5)
         for _ in 0..<9 { p.stepTextSize(-1) }
         #expect(p.textSize == 1)
-        #expect(Prefs.textScales == Prefs.textScales.sorted())
-        #expect(LyricWeight.bolder.next == .regular)
+        #expect(TextSize.scales == TextSize.scales.sorted())
+        #expect(TextWeight.bolder.next == .regular)
     }
 }

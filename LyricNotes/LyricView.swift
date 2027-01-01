@@ -8,7 +8,7 @@ struct LyricView: View {
     let fallbackTitle: String
     var position: Int?
     var scale: CGFloat = 1
-    var weight = LyricWeight.bold
+    var weight = TextWeight.bold
     var showChords = true
 
     var body: some View {
@@ -67,7 +67,7 @@ struct LyricView: View {
 struct LyricBlockView: View {
     let block: Lyrics.Block
     let scale: CGFloat
-    let weight: LyricWeight
+    let weight: TextWeight
     let showChords: Bool
 
     var body: some View {
@@ -99,7 +99,7 @@ struct LyricLineView: View {
 
     let line: LyricLine
     let size: CGFloat
-    var weight = LyricWeight.bold
+    var weight = TextWeight.bold
     var showChords = true
     var selected: Set<Int> = []
     var onTap: ((Int) -> Void)?
@@ -201,12 +201,5 @@ struct LyricLineView: View {
         if word.highlight { bits.append("highlighted") }
         if let p = word.part { bits.append(p.label) }
         return bits.joined(separator: ", ")
-    }
-}
-
-private extension View {
-    /// Widens letters by drawing them again slightly to each side, without changing the layout (the words' tracking makes room).
-    @ViewBuilder func thickened(by d: CGFloat, _ color: Color) -> some View {
-        if d > 0 { shadow(color: color, radius: 0, x: d).shadow(color: color, radius: 0, x: -d) } else { self }
     }
 }

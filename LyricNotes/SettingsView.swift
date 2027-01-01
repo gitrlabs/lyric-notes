@@ -39,12 +39,12 @@ struct SettingsView: View {
                 PedalSettings()
                 Fieldset(legend: "Lyrics text") {
                     HStack {
-                        Text("Size \(prefs.textSize) of \(Prefs.textScales.count)").font(Theme.font(18))
+                        Text("Size \(prefs.textSize) of \(TextSize.count)").font(Theme.font(18))
                         Spacer()
                         Button("−") { prefs.stepTextSize(-1) }.sn().disabled(prefs.textSize == 1).accessibilityLabel("Smaller text")
-                        Button("+") { prefs.stepTextSize(1) }.sn().disabled(prefs.textSize == Prefs.textScales.count).accessibilityLabel("Bigger text")
+                        Button("+") { prefs.stepTextSize(1) }.sn().disabled(prefs.textSize == TextSize.count).accessibilityLabel("Bigger text")
                     }
-                    ForEach(LyricWeight.allCases, id: \.self) { w in
+                    ForEach(TextWeight.allCases, id: \.self) { w in
                         RadioRow(label: w.label, selected: prefs.weight == w) { prefs.weight = w }
                     }
                 }

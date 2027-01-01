@@ -115,7 +115,7 @@ struct SongView: View {
                 .buttonStyle(style()).frame(width: unit * fr[1]).disabled(locked || prefs.textSize == 1)
                 .accessibilityLabel("Smaller text")
             Button("+") { prefs.stepTextSize(1) }
-                .buttonStyle(style()).frame(width: unit * fr[2]).disabled(locked || prefs.textSize == Prefs.textScales.count)
+                .buttonStyle(style()).frame(width: unit * fr[2]).disabled(locked || prefs.textSize == TextSize.count)
                 .accessibilityLabel("Bigger text")
             // Named for what a tap gives, like − and +, not for the weight showing now.
             Button(prefs.weight.next.label) { prefs.weight = prefs.weight.next }

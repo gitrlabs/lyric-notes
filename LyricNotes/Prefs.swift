@@ -11,24 +11,6 @@ struct TileSize {
     ]
 }
 
-/// How heavy the lyrics are drawn. The font stops at Bold, so `bolder` thickens its letters (`LyricWeight.spread`).
-enum LyricWeight: Int, CaseIterable {
-    case regular, bold, bolder
-
-    var label: String {
-        switch self {
-        case .regular: "Thin"
-        case .bold: "Bold"
-        case .bolder: "Bolder"
-        }
-    }
-
-    var next: LyricWeight { LyricWeight(rawValue: rawValue + 1) ?? .regular }
-
-    /// How far each letter is widened to either side, as a share of the text size.
-    var spread: CGFloat { self == .bolder ? 0.02 : 0 }
-}
-
 /// User preferences, saved in UserDefaults.
 @Observable
 final class Prefs {
@@ -41,8 +23,8 @@ final class Prefs {
     var tile: Int { didSet { d.set(tile, forKey: "prefs.tile") } }
     /// Lyrics text size, 1–5. (Before 2027 this was a free scale, `prefs.scale`; that value is ignored.)
     var textSize: Int { didSet { d.set(textSize, forKey: "prefs.textSize") } }
-    /// How bold the lyrics are (`LyricWeight` raw value).
-    var weight: LyricWeight { didSet { d.set(weight.rawValue, forKey: "prefs.weight") } }
+    /// How bold the lyrics are (`TextWeight` raw value).
+    var weight: TextWeight { didSet { d.set(weight.rawValue, forKey: "prefs.weight") } }
     /// "songs" or "sets".
     var tab: String { didSet { d.set(tab, forKey: "prefs.tab") } }
     /// "across" or "down".
@@ -57,8 +39,8 @@ final class Prefs {
         let d = UserDefaults.standard
         theme = d.string(forKey: "prefs.theme") ?? "dark"
         tile = d.object(forKey: "prefs.tile") as? Int ?? 2
-        textSize = min(Self.textScales.count, max(1, d.object(forKey: "prefs.textSize") as? Int ?? Self.defaultTextSize))
-        weight = (d.object(forKey: "prefs.weight") as? Int).flatMap(LyricWeight.init) ?? .bold
+        textSize = TextSize.clamped(d.object(forKey: "prefs.textSize") as? Int ?? TextSize.standard)
+        weight = (d.object(forKey: "prefs.weight") as? Int).flatMap(TextWeight.init) ?? .bold
         tab = d.string(forKey: "prefs.tab") ?? "songs"
         flow = d.string(forKey: "prefs.flow") ?? "across"
         numbers = d.object(forKey: "prefs.numbers") as? Bool ?? true
@@ -66,13 +48,10 @@ final class Prefs {
         songSort = d.string(forKey: "prefs.songSort") ?? SongSort.title.rawValue
     }
 
-    /// What each text size multiplies the lyrics by; size 3 is the normal one.
-    static let textScales: [Double] = [0.6, 0.8, 1, 1.35, 1.8]
-    static let defaultTextSize = 3
-    var scale: Double { Self.textScales[textSize - 1] }
+    var scale: Double { TextSize.scale(textSize) }
 
     /// One size up or down, stopping at the smallest and largest.
-    func stepTextSize(_ d: Int) { textSize = min(Self.textScales.count, max(1, textSize + d)) }
+    func stepTextSize(_ d: Int) { textSize = TextSize.clamped(textSize + d) }
 
     var tileSize: TileSize { TileSize.all[min(3, max(0, tile - 1))] }
     var sort: SongSort { SongSort(rawValue: songSort) ?? .title }
