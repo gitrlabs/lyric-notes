@@ -6,14 +6,17 @@ import SwiftData
 /// `{ id, venue, town, address, date, time, songIds[] }`, with `date` as `yyyy-MM-dd` and `time` as `HH:mm`.
 @Model
 final class Setlist {
-    var id: String
-    var venue: String
-    var town: String
-    var address: String
-    var date: String
-    var time: String
-    var songIds: [String]
-    var updated: Date
+    // iCloud sync needs a default for every property.
+    var id: String = ""
+    var venue: String = ""
+    var town: String = ""
+    var address: String = ""
+    var date: String = ""
+    var time: String = ""
+    var songIds: [String] = []
+    var updated: Date = Date.distantPast
+    /// Tells two copies of the same record apart (see `LibrarySync.tidy`).
+    var uid: String = ""
 
     init(id: String = Song.newID(prefix: "g"), venue: String, town: String = "", address: String = "", date: String, time: String = "", songIds: [String] = []) {
         self.id = id
@@ -24,6 +27,7 @@ final class Setlist {
         self.time = time
         self.songIds = songIds
         self.updated = .now
+        self.uid = UUID().uuidString
     }
 }
 

@@ -6,11 +6,14 @@ import SwiftData
 /// the whole song lives in `text` (see `Lyrics` in GitrKit), and `title` is derived from it.
 @Model
 final class Song {
-    var id: String
-    var title: String
-    var text: String
-    var order: Int
-    var updated: Date
+    // iCloud sync needs a default for every property.
+    var id: String = ""
+    var title: String = ""
+    var text: String = ""
+    var order: Int = 0
+    var updated: Date = Date.distantPast
+    /// Tells two copies of the same record apart (see `LibrarySync.tidy`).
+    var uid: String = ""
 
     init(text: String, id: String = Song.newID(), order: Int = 0) {
         self.id = id
@@ -18,6 +21,7 @@ final class Song {
         self.text = text
         self.order = order
         self.updated = .now
+        self.uid = UUID().uuidString
     }
 
     /// Replaces the chart text and keeps `title` in sync with its `Title:` header.

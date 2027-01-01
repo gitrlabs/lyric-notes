@@ -7,7 +7,7 @@ import GitrKit
 @MainActor
 struct LyricNotesTests {
     private func makeContext() throws -> ModelContext {
-        ModelContext(try ModelContainer(for: Song.self, Setlist.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true)))
+        ModelContext(try ModelContainer(for: Song.self, Setlist.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)))
     }
 
     // MARK: Classics
@@ -157,5 +157,14 @@ struct LyricNotesTests {
         #expect(p.textSize == 1)
         #expect(TextSize.scales == TextSize.scales.sorted())
         #expect(TextWeight.bolder.next == .regular)
+    }
+
+    @Test func syncKeepsTheNewestCopyOfASong() throws {
+        let context = ModelContext(try ModelContainer(for: Song.self, Setlist.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)))
+        let old = Song(text: "Title: Old", id: "s1"), new = Song(text: "Title: New", id: "s1"), other = Song(text: "Title: Other", id: "s2")
+        old.updated = Date(timeIntervalSince1970: 1); new.updated = Date(timeIntervalSince1970: 2)
+        for s in [new, old, other] { context.insert(s) }
+        LibrarySync.tidy(context)
+        #expect(Set(try context.fetch(FetchDescriptor<Song>()).map(\.title)) == ["New", "Other"])
     }
 }

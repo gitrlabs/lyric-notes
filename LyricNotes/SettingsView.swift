@@ -49,6 +49,9 @@ struct SettingsView: View {
                     }
                 }
                 Hint("Page-turner pedals and keyboards: Left and Right change songs, Up and Down scroll. They still work while the screen is locked.")
+                Fieldset(legend: "iCloud sync") {
+                    Hint(LibrarySync.shared.status)
+                }
                 Fieldset(legend: "Export and import") {
                     Hint("Export saves all your songs and setlists to one file. AirDrop it to a bandmate or save it to Files, then import it on the other device.")
                     HStack(spacing: 10) {
@@ -64,7 +67,7 @@ struct SettingsView: View {
                     Hint("Importing updates songs you already have instead of duplicating them, and never deletes anything.")
                     if !importMessage.isEmpty { StatusNote(text: importMessage).padding(.top, 4) }
                 }
-                Hint("Your songs and setlists are saved on this device only. Export now and then to keep a backup.")
+                Hint("Sync is not a backup: deleting a song deletes it on all your devices. Export now and then to keep a copy.")
                 HStack { Spacer(); Button("Done") { dismiss() }.sn(.primary) }
             }
             .foregroundStyle(Theme.ink)

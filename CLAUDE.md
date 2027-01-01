@@ -53,6 +53,10 @@ Same as StageNotes:
 - Colors come from `Assets.xcassets`: `AccentColor` and `LabelColor` (darker in light mode, for contrast).
 - The icon is drawn by `tools/icon.swift` (see the comment at its top).
 
+## iCloud sync (`LibrarySync.swift`)
+
+The same as ChordNotes' (see its `CLAUDE.md` for the rules), without photos. SwiftData mirrors the library to the user's private CloudKit database, `iCloud.com.gitrlabs.LyricNotes`. Every `@Model` property needs a default; fields can only be added once the schema is in Production. Deploy the schema to Production in the CloudKit Console before the first TestFlight upload. Tests must pass `cloudKitDatabase: .none`.
+
 ## Commands
 
 Open `../GitrLabs.xcworkspace`, not this project alone: Xcode allows GitrKit in only one open window.
