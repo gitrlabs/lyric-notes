@@ -100,8 +100,14 @@ struct EditorView: View {
         FlowLayout(spacing: 8, lineSpacing: 8) {
             Button("Paste lyrics", action: paste).sn(.outlined(Theme.accent))
             Button("Import a file") { importing = true }.sn(.outlined(Theme.accent))
+            if existing == nil {
+                ShareLink("Download template", items: Self.templates).labelStyle(.titleOnly).sn()
+            }
         }
         Hint("Works with plain text, ChordPro and LRC files, and chords typed above the words.")
+        if existing == nil {
+            Hint("The template is a blank text file to fill in and import, with a finished example.")
+        }
         if !message.isEmpty { StatusNote(text: message) }
         Field(label: "Title") { TextField("", text: $model.title).focused($titleFocused).inputBox() }
         Field(label: "Artist") { TextField("", text: $model.artist).inputBox() }
@@ -123,6 +129,9 @@ struct EditorView: View {
         Button("Add section") { naming = NameRequest(section: nil) }
             .buttonStyle(SNButtonStyle(kind: .dashed, minHeight: 56, size: 18.4, fill: true))
     }
+
+    /// The blank song file and a filled-in example, both in the format "Import a file" reads.
+    static let templates = ["Song Template", "Song Example"].compactMap { Bundle.main.url(forResource: $0, withExtension: "txt") }
 
     static let majorKeys = ["C", "C#", "Db", "D", "Eb", "E", "F", "F#", "Gb", "G", "Ab", "A", "Bb", "B", "Cb"]
     static let minorKeys = ["Cm", "C#m", "Dm", "D#m", "Ebm", "Em", "Fm", "F#m", "Gm", "G#m", "Abm", "Am", "A#m", "Bbm", "Bm"]

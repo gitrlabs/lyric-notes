@@ -133,4 +133,16 @@ struct LyricNotesTests {
         #expect(EditorView.text(from: "héllo".data(using: .utf16)!) == "héllo")
         #expect(EditorView.text(from: Data([0x89, 0x50, 0, 1])) == nil)
     }
+
+    @Test func templatesImport() throws {
+        #expect(EditorView.templates.map(\.lastPathComponent) == ["Song Template.txt", "Song Example.txt"])
+        let text = try EditorView.templates.map { try #require(EditorView.text(from: Data(contentsOf: $0))) }
+        let blank = EditorModel(), example = EditorModel()
+        #expect(blank.add(imported: text[0]))
+        #expect(blank.title.isEmpty && blank.sections.map(\.name) == ["Intro", "Verse 1", "Chorus", "Verse 2", "Bridge", "Ending"])
+        #expect(!blank.sections.contains { !$0.isEmpty })
+        #expect(example.add(imported: text[1]))
+        #expect(example.title == "Amazing Grace (example)" && example.key == "G" && example.sections.count == 3)
+        #expect(example.sections[2].body.hasPrefix("[G]Through many dangers, [C]toils and [G]snares"))
+    }
 }
